@@ -2,6 +2,7 @@
 
 import importlib
 import sys
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -56,6 +57,12 @@ def plugin_modules():
             "processing": MagicMock(),
         }.items():
             patch.setitem(sys.modules, name, substitute)
+        # QGIS installs the ZIP as clip_reproject even if the Git checkout has another name.
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location("clip_reproject", root / "__init__.py")
+        package = importlib.util.module_from_spec(spec)
+        patch.setitem(sys.modules, spec.name, package)
+        spec.loader.exec_module(package)
         yield {
             name: importlib.import_module(f"clip_reproject.{name}")
             for name in (
