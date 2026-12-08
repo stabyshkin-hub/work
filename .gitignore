@@ -3,3 +3,5 @@ __pycache__/
 *.qm
 *.zip
 help/build/
+.coverage
+htmlcov/
